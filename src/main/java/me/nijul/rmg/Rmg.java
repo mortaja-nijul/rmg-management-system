@@ -185,6 +185,34 @@ class Inventory {
 
 public class Rmg {
 
+    // Ask again until the answer is a whole number between min and max
+    static int readInt(Scanner scanner, String question, int min, int max) {
+        while (true) {
+            System.out.print(question);
+            try {
+                int number = Integer.parseInt(scanner.nextLine().trim());
+                if (number >= min && number <= max) return number;
+            } catch (NumberFormatException e) {
+                // Not a number: the message below is shown
+            }
+            System.out.println("Please enter a whole number from " + min + " to " + max + ".");
+        }
+    }
+
+    // Ask again until the answer is a number between min and max
+    static double readDouble(Scanner scanner, String question, double min, double max) {
+        while (true) {
+            System.out.print(question);
+            try {
+                double number = Double.parseDouble(scanner.nextLine().trim());
+                if (number >= min && number <= max) return number;
+            } catch (NumberFormatException e) {
+                // Not a number: the message below is shown
+            }
+            System.out.printf("Please enter a number from %.0f to %.0f.%n", min, max);
+        }
+    }
+
     public static void main(String[] args) {
         Inventory inventory = new Inventory();
         Customer customer = new Customer("C001", "John Doe", "john@example.com", "1234567890");
@@ -197,15 +225,17 @@ public class Rmg {
             System.out.println("3. Add Order");
             System.out.println("4. View Customer Orders");
             System.out.println("5. Exit");
-            System.out.print("Select an option: ");
-            int choice = scanner.nextInt();
-            scanner.nextLine(); // Consume newline
+            int choice = readInt(scanner, "Select an option: ", 1, 5);
 
             switch (choice) {
                 case 1:
                     // Add Garment to Inventory
                     System.out.print("Enter Garment ID: ");
-                    String id = scanner.nextLine();
+                    String id = scanner.nextLine().trim();
+                    if (id.isEmpty() || inventory.findGarment(id) != null) {
+                        System.out.println("This ID is empty or already used.");
+                        break;
+                    }
                     System.out.print("Enter Garment Name: ");
                     String name = scanner.nextLine();
                     System.out.print("Enter Description: ");
@@ -214,10 +244,8 @@ public class Rmg {
                     String size = scanner.nextLine();
                     System.out.print("Enter Color: ");
                     String color = scanner.nextLine();
-                    System.out.print("Enter Price: ");
-                    double price = scanner.nextDouble();
-                    System.out.print("Enter Stock Quantity: ");
-                    int stockQuantity = scanner.nextInt();
+                    double price = readDouble(scanner, "Enter Price: ", 0, 1_000_000);
+                    int stockQuantity = readInt(scanner, "Enter Stock Quantity: ", 0, 1_000_000);
 
                     Garment garment = new Garment(id, name, description, size, color, price, stockQuantity);
                     inventory.addGarment(garment);
@@ -236,13 +264,12 @@ public class Rmg {
                     // Add Order with Discount Confirmation
                     System.out.print("Enter Order ID: ");
                     String orderId = scanner.nextLine();
-                    System.out.print("Enter discount percentage for this order: ");
-                    double discountPercentage = scanner.nextDouble();
+                    double discountPercentage = readDouble(scanner, "Enter discount percentage for this order: ", 0, 100);
                     Order order = new Order(orderId, new Date(), discountPercentage);
 
                     while (true) {
                         System.out.print("Enter Garment ID to add to order (or type 'done' to finish): ");
-                        String garmentId = scanner.next();
+                        String garmentId = scanner.nextLine().trim();
                         if (garmentId.equalsIgnoreCase("done")) break;
 
                         Garment garmentToAdd = inventory.findGarment(garmentId);
@@ -251,8 +278,7 @@ public class Rmg {
                             continue;
                         }
 
-                        System.out.print("Enter quantity to order: ");
-                        int quantity = scanner.nextInt();
+                        int quantity = readInt(scanner, "Enter quantity to order: ", 1, 1_000_000);
                         if (quantity > garmentToAdd.stockQuantity) {
                             System.out.println("Not enough stock available.");
                             continue;
@@ -265,15 +291,23 @@ public class Rmg {
                         System.out.println("Garment added to order.");
                     }
 
+                    if (order.garments.isEmpty()) {
+                        System.out.println("The order is empty, so it was not placed.");
+                        break;
+                    }
+
                     order.calculateTotalAmount();
                     System.out.printf("Order Total (after %.2f%% discount): $%.2f. Confirm? (yes/no): ", discountPercentage, order.totalAmount);
-                    scanner.nextLine(); // Consume newline
-                    String confirm = scanner.nextLine();
+                    String confirm = scanner.nextLine().trim();
                     if (confirm.equalsIgnoreCase("yes")) {
                         customer.placeOrder(order);
                         System.out.println("Order placed successfully.");
                     } else {
-                        System.out.println("Order cancelled.");
+                        // Put every piece back into stock
+                        for (Garment g : order.garments) {
+                            g.updateStock(1);
+                        }
+                        System.out.println("Order cancelled. The items are back in stock.");
                     }
                     break;
 
@@ -289,9 +323,6 @@ public class Rmg {
                     System.out.println("Exiting...");
                     scanner.close();
                     return;
-
-                default:
-                    System.out.println("Invalid choice. Please try again.");
             }
         }
     }

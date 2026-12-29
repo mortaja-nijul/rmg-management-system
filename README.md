@@ -29,7 +29,8 @@ I wrote this to practise object-oriented programming. Each part of the business 
 | **Stock** | Add a garment with its size, colour, price and quantity, and see what is left |
 | **Orders** | Put several garments in one order. More than the stock is refused |
 | **Discount** | One percentage for the whole order, shown for each item |
-| **Confirm** | See the total before saying yes |
+| **Confirm** | See the total before saying yes. Say no, and the items go back into stock |
+| **Input check** | A letter in place of a number, a minus amount or a used ID is refused, and the program asks again |
 | **Order list** | Every order with its date, items and total |
 
 ## Classes
@@ -67,8 +68,6 @@ java -cp out me.nijul.rmg.Rmg
 
 - Everything is in memory, so closing the program clears it.
 - There is one sample customer. `Fabric` and `Supplier` are written but not in the menu yet.
-- The menu expects a number. A letter stops the program.
-- If you say no to an order, its items are not put back in stock yet.
 
 ## Author
 
