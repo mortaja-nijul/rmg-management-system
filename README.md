@@ -74,3 +74,7 @@ java -cp out me.nijul.rmg.Rmg
 **Khandokar Mortaja Nijul**, Computer Science and Engineering, Daffodil International University
 
 [Portfolio](https://nijul.vercel.app) · [GitHub](https://github.com/mortaja-nijul) · [LinkedIn](https://www.linkedin.com/in/mortaja-nijul-9a5a9b1ba)
+
+## License
+
+[MIT](LICENSE) © 2024–2026 Khandokar Mortaja Nijul
